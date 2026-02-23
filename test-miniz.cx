@@ -1,0 +1,35 @@
+#include "raylib.h"
+#define MINIZ_NO_ZLIB_COMPATIBLE_NAMES  // Option pour miniz
+#include "miniz.h"  // Inclure miniz.h
+
+int main(void)
+{
+    // Charger l'image
+    Image img = LoadImage("mon_image.png");
+    
+    // Exporter l'image en mémoire (pour éviter d'écrire sur disque)
+    unsigned char* imgData = NULL;
+    int imgSize = ExportImageAsCode(&img, "imgData", &imgData);
+    
+    // Créer ou ouvrir un ZIP (ici, nouveau fichier)
+    mz_zip_archive zip;
+    memset(&zip, 0, sizeof(zip));
+    if (!mz_zip_writer_init_file(&zip, "assets.zip", 0)) {
+        TraceLog(LOG_ERROR, "Erreur création ZIP");
+        return 1;
+    }
+    
+    // Ajouter l'image au ZIP
+    if (!mz_zip_writer_add_mem(&zip, "images/mon_image.png", imgData, imgSize, MZ_DEFAULT_COMPRESSION)) {
+        TraceLog(LOG_ERROR, "Erreur ajout image au ZIP");
+    }
+    
+    // Fermer le ZIP
+    mz_zip_writer_end(&zip);
+    
+    // Nettoyer
+    MemFree(imgData);
+    UnloadImage(img);
+    
+    return 0;
+}

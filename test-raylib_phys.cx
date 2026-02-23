@@ -1,0 +1,33 @@
+#include "raylib.h"
+#define RAYLIB_PHYSFS_IMPLEMENTATION  // À définir une seule fois
+#include "raylib-physfs.h"     // Inclut PhysFS et les wrappers Raylib
+
+int main(void)
+{
+    // Initialiser PhysFS
+    InitPhysFS();
+
+    // Monter le ZIP comme point de montage (ici, "assets" comme préfixe)
+    MountPhysFS("assets.zip", "assets");
+
+    // Charger l'image directement depuis le ZIP
+    Image img = LoadImageFromPhysFS("assets/dog.png");  // Chemin relatif dans le ZIP
+    Texture2D texture = LoadTextureFromImage(img);
+    UnloadImage(img);  // Libérer la mémoire de l'image
+
+    InitWindow(800, 450, "Chargement image depuis ZIP");
+    SetTargetFPS(60);
+
+    while (!WindowShouldClose())
+    {
+        BeginDrawing();
+        ClearBackground(RAYWHITE);
+        DrawTexture(texture, 0, 0, WHITE);  // Afficher la texture
+        EndDrawing();
+    }
+
+    UnloadTexture(texture);
+    ClosePhysFS();  // Fermer PhysFS
+    CloseWindow();
+    return 0;
+}
